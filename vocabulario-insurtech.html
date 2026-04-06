@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulário Controlado — Insurtech</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --border: #e5e5ea;
+    --text: #1c1c1e;
+    --text-secondary: #6e6e73;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+
+    --cat-produto: #e8f5e9;
+    --cat-produto-text: #2e7d32;
+    --cat-verbo: #e3f2fd;
+    --cat-verbo-text: #1565c0;
+    --cat-outro: #fce4ec;
+    --cat-outro-text: #880e4f;
+    --cat-cobertura: #fff8e1;
+    --cat-cobertura-text: #e65100;
+    --cat-sub: #f3e5f5;
+    --cat-sub-text: #6a1b9a;
+
+    --ctx-seguro: #e3f2fd;
+    --ctx-seguro-text: #1565c0;
+    --ctx-assist: #e8f5e9;
+    --ctx-assist-text: #2e7d32;
+    --ctx-ambos: #f3f3f3;
+    --ctx-ambos-text: #555;
+
+    --jornada-aw: #fff3e0;
+    --jornada-aw-text: #bf360c;
+    --jornada-aq: #e8eaf6;
+    --jornada-aq-text: #283593;
+    --jornada-ad: #e0f2f1;
+    --jornada-ad-text: #004d40;
+    --jornada-ca: #fce4ec;
+    --jornada-ca-text: #880e4f;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.92);
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .count-badge {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    max-width: 560px;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--bg);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,113,227,.12);
+    background: var(--surface);
+  }
+
+  /* ── FILTERS ── */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-secondary);
+    margin-right: 2px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .pill.active { border-color: currentColor; opacity: 1 !important; }
+  .pill:not(.active) { opacity: .55; }
+  .pill:hover { opacity: 1; }
+
+  .pill-all { background: var(--bg); color: var(--text); border-color: var(--border) !important; }
+  .pill-all.active { background: var(--text); color: #fff; border-color: var(--text) !important; }
+
+  .pill-produto   { background: var(--cat-produto);   color: var(--cat-produto-text);   }
+  .pill-verbo     { background: var(--cat-verbo);     color: var(--cat-verbo-text);     }
+  .pill-outro     { background: var(--cat-outro);     color: var(--cat-outro-text);     }
+  .pill-cobertura { background: var(--cat-cobertura); color: var(--cat-cobertura-text); }
+  .pill-sub       { background: var(--cat-sub);       color: var(--cat-sub-text);       }
+  .pill-seguro    { background: var(--ctx-seguro);    color: var(--ctx-seguro-text);    }
+  .pill-assist    { background: var(--ctx-assist);    color: var(--ctx-assist-text);    }
+
+  .divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 32px;
+  }
+
+  .results-info {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: box-shadow .15s, border-color .15s;
+    position: relative;
+  }
+  .card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    border-color: #d1d1d6;
+  }
+  .card.expanded {
+    box-shadow: 0 4px 24px rgba(0,0,0,.1);
+    border-color: var(--accent);
+    grid-column: span 1;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-termo {
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -.2px;
+    line-height: 1.25;
+    flex: 1;
+  }
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: .2px;
+  }
+  .badge-produto   { background: var(--cat-produto);   color: var(--cat-produto-text);   }
+  .badge-verbo     { background: var(--cat-verbo);     color: var(--cat-verbo-text);     }
+  .badge-outro     { background: var(--cat-outro);     color: var(--cat-outro-text);     }
+  .badge-cobertura { background: var(--cat-cobertura); color: var(--cat-cobertura-text); }
+  .badge-sub       { background: var(--cat-sub);       color: var(--cat-sub-text);       }
+  .badge-seguro    { background: var(--ctx-seguro);    color: var(--ctx-seguro-text);    }
+  .badge-assist    { background: var(--ctx-assist);    color: var(--ctx-assist-text);    }
+  .badge-ambos     { background: var(--ctx-ambos);     color: var(--ctx-ambos-text);     }
+
+  .card-definicao {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ── EXPANDED DETAILS ── */
+  .card-details {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .card.expanded .card-details { display: block; }
+
+  .detail-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .detail-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 80px;
+    flex-shrink: 0;
+  }
+  .detail-value { color: var(--text); line-height: 1.5; }
+
+  .jornada-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .jornada-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .jp-aw { background: var(--jornada-aw); color: var(--jornada-aw-text); }
+  .jp-aq { background: var(--jornada-aq); color: var(--jornada-aq-text); }
+  .jp-ad { background: var(--jornada-ad); color: var(--jornada-ad-text); }
+  .jp-ca { background: var(--jornada-ca); color: var(--jornada-ca-text); }
+
+  .regional-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .regional-cell {
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .regional-site {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+  .regional-val {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background .1s;
+  }
+  .regional-val:hover { background: #e5e5ea; }
+  .regional-val.copied { background: #d1fae5; color: #065f46; }
+
+  .obs-box {
+    background: #fffbe6;
+    border: 1px solid #ffe082;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #5d4037;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .empty p { font-size: 14px; }
+
+  /* ── HIGHLIGHT ── */
+  mark {
+    background: #fff176;
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Vocabulário Controlado — Insurtech</h1>
+    <span class="count-badge" id="total-badge">176 termos</span>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input id="search" type="search" placeholder="Buscar termo, definição ou exemplo…" autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-label">Categoria</span>
+      <span class="pill pill-all active" data-filter="cat" data-value="all">Todos</span>
+      <span class="pill pill-produto"   data-filter="cat" data-value="Nome de seguro">Nome de seguro</span>
+      <span class="pill pill-verbo"     data-filter="cat" data-value="Verbo acionável">Verbo acionável</span>
+      <span class="pill pill-outro"     data-filter="cat" data-value="Outro verbo">Outro verbo</span>
+      <span class="pill pill-cobertura" data-filter="cat" data-value="Cobertura">Cobertura</span>
+      <span class="pill pill-sub"       data-filter="cat" data-value="Substantivo">Substantivo</span>
+    </div>
+    <div class="divider"></div>
+    <div class="filter-group">
+      <span class="filter-label">Contexto</span>
+      <span class="pill pill-all active" data-filter="ctx" data-value="all">Todos</span>
+      <span class="pill pill-seguro" data-filter="ctx" data-value="Seguro">Seguro</span>
+      <span class="pill pill-assist" data-filter="ctx" data-value="Assistência">Assistência</span>
+      <span class="pill pill-all"    data-filter="ctx" data-value="Seguro | Assistência">Seguro | Assistência</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="results-info" id="results-info"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <div class="empty-icon">🔍</div>
+    <h3>Nenhum termo encontrado</h3>
+    <p>Tente outra palavra-chave ou remova os filtros.</p>
+  </div>
+</main>
+
+<script>
+const DATA = [{"termo": "Carteira Protegida", "categoria": "Nome de seguro", "definicao": "Seguro da vertical Account do MLB que protege transações financeiras e o cartão contra uso não autorizado.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro Carteira Protegida Mercado Pago", "mla": "—", "mlm": "—", "mlb": "Carteira Protegida", "obs": "Específico MLB."}, {"termo": "DrVirtual", "categoria": "Nome de seguro", "definicao": "Serviço de telemedicina incluído no produto Health da MLA, que oferece consultas médicas online com profissionais de saúde.", "jornada": "Awareness | Aquisição", "contexto": "Assistência", "exemplo": "DrVirtual", "mla": "DrVirtual", "mlm": "—", "mlb": "—", "obs": "Marca. Específico MLA."}, {"termo": "Financiamento Protegido", "categoria": "Nome de seguro", "definicao": "Seguro exclusivo do MLB que garante o pagamento das parcelas do financiamento de veículos em caso de perda de renda, invalidez ou falecimento.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "As parcelas ficam pagas por até 3 meses", "mla": "—", "mlm": "—", "mlb": "Financiamento Protegido", "obs": "Específico MLB."}, {"termo": "Garantía Extendida", "categoria": "Nome de seguro", "definicao": "Seguro que prolonga o período de cobertura da garantia de fábrica de um produto além do prazo original do fabricante.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Garantía Extendida — {Nombre del producto}", "mla": "Garantía Extendida", "mlm": "Garantía Extendida", "mlb": "Garantia Estendida", "obs": ""}, {"termo": "Garantía de servicio", "categoria": "Nome de seguro", "definicao": "Cobertura adicional do bundle RoDa que protege o produto contra falhas de serviço durante o período pós-venda.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Garantía de servicio", "mla": "Garantía de servicio", "mlm": "Garantía de servicio", "mlb": "Garantia de serviço", "obs": ""}, {"termo": "Préstamo Protegido", "categoria": "Nome de seguro", "definicao": "Seguro que cobre as parcelas de um empréstimo pessoal em caso de perda de renda, invalidez ou falecimento do titular.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Préstamo Protegido — {3} meses de $ {7.050}", "mla": "Préstamo Protegido", "mlm": "Seguro de Préstamo Protegido", "mlb": "Empréstimo Protegido", "obs": ""}, {"termo": "Salud Protegida", "categoria": "Nome de seguro", "definicao": "Seguro de saúde que combina cobertura de internação e reintegros com acesso a consultas médicas virtuais.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Assistência", "exemplo": "Recibís atención médica cuando la necesitás", "mla": "Salud Protegida", "mlm": "Salud Protegida", "mlb": "Saúde Protegida", "obs": ""}, {"termo": "Seguro Límite Protegido", "categoria": "Nome de seguro", "definicao": "Seguro que assume o pagamento do limite do cartão de crédito em caso de perda de renda, invalidez ou falecimento do titular.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Con el Seguro Límite Protegido pagamos tu tarjeta", "mla": "Seguro Límite Protegido", "mlm": "Seguro de Límite Protegido", "mlb": "Seguro Limite Protegido", "obs": "Variante com artigo: 'Seguro de Límite Protegido'. pt-BR: 'Seguro Limite Protegido'."}, {"termo": "Seguro Protección Integral", "categoria": "Nome de seguro", "definicao": "Seguro da vertical Account da MLA que protege transações financeiras e bens pessoais de forma combinada.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro Protección Integral de {Chubb}", "mla": "Seguro Protección Integral", "mlm": "—", "mlb": "—", "obs": "Produto Account MLA. · Variante com artigo: 'Seguro de Protección Integral'. Disponível em AR e CL."}, {"termo": "Seguro Transações e cartão protegido", "categoria": "Nome de seguro", "definicao": "Seguro do MLB que cobre movimentações financeiras não autorizadas realizadas com o cartão ou conta do usuário.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Com o Seguro Transações e cartão protegido você recupera seu dinheiro", "mla": "Seguro de cuenta", "mlm": "Seguro de cuenta", "mlb": "Seguro Transações e cartão protegido", "obs": "MLB (Ofertas como Feature). Inconsistência interna: 'Seguro Transações' vs. 'Seguro de Transações'. es-419: 'Seguro de cuenta'."}, {"termo": "Seguro contra robo y daños", "categoria": "Nome de seguro", "definicao": "Seguro que protege produtos comprados no marketplace contra roubo e danos físicos.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro contra robo y daños — {Nombre del producto}", "mla": "Seguro contra robo y daños", "mlm": "Seguro contra robo y daños", "mlb": "Seguro contra roubo e danos", "obs": ""}, {"termo": "Seguro de Accidentes Personales", "categoria": "Nome de seguro", "definicao": "Seguro que cobre situações de acidente pessoal, como fraturas, queimaduras graves e invalidez permanente.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Recibís ayuda económica ante imprevistos", "mla": "Seguro de Accidentes Personales", "mlm": "Seguro de Accidentes Personales", "mlb": "Seguro para Acidentes Pessoais", "obs": "pt-BR: \"Seguro para Acidentes\" / \"Seguro para Acidentes Pessoais\"."}, {"termo": "Seguro de Bienes Personales", "categoria": "Nome de seguro", "definicao": "Seguro exclusivo do MLC que protege bens e pertences pessoais do titular contra roubo e danos.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Seguro de Bienes Personales", "mla": "—", "mlm": "—", "mlb": "—", "obs": "Específico MLC."}, {"termo": "Seguro de Cuenta", "categoria": "Nome de seguro", "definicao": "Seguro da vertical Account que cobre movimentações financeiras não autorizadas na conta do usuário.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro de Cuenta", "mla": "Seguro de Cuenta", "mlm": "Seguro de Cuenta", "mlb": "Seguro de Conta", "obs": "pt-BR equivalente: \"Seguro Transações e cartão protegido\". Divergência de naming entre mercados para produto similar."}, {"termo": "Seguro de Gastos", "categoria": "Nome de seguro", "definicao": "Seguro que assume o pagamento de contas e despesas essenciais do usuário em caso de perda de renda.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro de Gastos Esenciales (MLM)", "mla": "Seguro de Gastos", "mlm": "Seguro de Gastos Esenciales", "mlb": "Seguro de Despesas", "obs": "Bill Protection em es-419. MLM: 'Seguro de Gastos Esenciales'. pt-BR: 'Seguro de Despesas'. Três naming distintos para o mesmo produto."}, {"termo": "Seguro de Pertenencias Protegidas", "categoria": "Nome de seguro", "definicao": "Seguro que cobre bens e pertences pessoais do titular contra roubo e danos em situações de risco.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Con el Seguro de Pertenencias Protegidas", "mla": "Seguro de Pertenencias Protegidas", "mlm": "Seguro de Pertenencias Protegidas", "mlb": "Seguro Carteira Protegida", "obs": ""}, {"termo": "Seguro de Vida", "categoria": "Nome de seguro", "definicao": "Seguro que oferece suporte financeiro aos beneficiários designados em caso de falecimento, e ao próprio titular em caso de invalidez permanente.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro de Vida — Cuidás a quienes te importan", "mla": "Seguro de Vida", "mlm": "Seguro de Vida", "mlb": "Seguro para Vida", "obs": "Mesmo nome em es-419 e pt-BR. Disponível nos planos Esencial, Plus e Total."}, {"termo": "Administrar", "categoria": "Verbo acionável", "definicao": "Gerenciar preferências de notificações e comunicações relacionadas ao seguro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Administrar preferencias de e-mails", "mla": "Administrar preferencias de e-mails", "mlm": "Administrar preferencias de e-mails", "mlb": "Administrar preferências de e-mails", "obs": ""}, {"termo": "Agendar", "categoria": "Verbo acionável", "definicao": "Marcar uma consulta com especialista médico, disponível dentro do produto Health.", "jornada": "Administração", "contexto": "Assistência", "exemplo": "Agendar especialista", "mla": "Agendar", "mlm": "Agendar", "mlb": "Agendar", "obs": "Exclusivo Health."}, {"termo": "Agregar", "categoria": "Verbo acionável", "definicao": "Adicionar um seguro a um produto ou conta já existente do usuário.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Agregá un seguro · Agregaste un seguro", "mla": "Agregar (Agregá)", "mlm": "Agregar (Agrega)", "mlb": "Adicionar", "obs": "MLA: imperativo voseo \"Agregá\". · Distingue-se de \"Contratar\" (ação definitiva de compra) e de \"Continuar\" (avanço neutro no fluxo)."}, {"termo": "Ajustar", "categoria": "Verbo acionável", "definicao": "Substituir o meio de pagamento associado ao seguro. Variante de 'Cambiar' usada no MLB em Ofertas Embebidas.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "(Cartão Visa **** 1234) Ajustar", "mla": "Cambiar", "mlm": "Cambiar", "mlb": "Ajustar", "obs": "MLB: 'Ajustar' (Ofertas Embebidas) vs. 'Alterar' (Stand Alone). es-419: 'Cambiar'."}, {"termo": "Cambiar", "categoria": "Verbo acionável", "definicao": "Substituir uma configuração existente, geralmente o meio de pagamento associado ao seguro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Cambiar · Cambiar medio de pago", "mla": "Cambiar", "mlm": "Cambiar", "mlb": "Alterar / Trocar", "obs": "pt-BR: \"Alterar\" (Stand Alone) / \"Ajustar\" (Ofertas Embebidas) — três labels para o mesmo conceito entre mercados. · pt-BR: 'Alterar' (Stand Alone) / 'Ajustar' (Ofertas Embebidas) — três labels para o mesmo conceito entre mercados."}, {"termo": "Cancelar", "categoria": "Verbo acionável", "definicao": "Encerrar um seguro ativo por decisão do próprio usuário.", "jornada": "Administração | Cancelamento", "contexto": "Seguro | Assistência", "exemplo": "Cancelar seguro · Cancelar contratación", "mla": "Cancelar", "mlm": "Cancelar", "mlb": "Cancelar", "obs": ""}, {"termo": "Completar", "categoria": "Verbo acionável", "definicao": "Finalizar o preenchimento de informações pessoais necessárias para a contratação ou elegibilidade do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Completar datos · Completar dirección", "mla": "Completar", "mlm": "Completar", "mlb": "Completar", "obs": ""}, {"termo": "Confirmar", "categoria": "Verbo acionável", "definicao": "Validar e salvar uma alteração já revisada pelo usuário, como a atualização de beneficiários ou meio de pagamento.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Confirmar", "mla": "Confirmar", "mlm": "Confirmar", "mlb": "Confirmar", "obs": "Implica validação de mudança já exibida ao usuário. Diferente de 'Continuar' e 'Contratar'."}, {"termo": "Conocer", "categoria": "Verbo acionável", "definicao": "Iniciar a exploração de um produto de seguro ainda não contratado pelo usuário.", "jornada": "Awareness", "contexto": "Seguro | Assistência", "exemplo": "Conocer →", "mla": "Conocer", "mlm": "Conocer", "mlb": "Conhecer", "obs": "Sempre seguido de seta →. Diferente de \"Continuar\" e \"Ver detalles\"."}, {"termo": "Consultar", "categoria": "Verbo acionável", "definicao": "Acessar informações detalhadas de um seguro ou cobertura já contratada.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Consultar detalles · Consultar póliza", "mla": "Consultar", "mlm": "Consultar", "mlb": "Consultar / Conferir", "obs": ""}, {"termo": "Continuar", "categoria": "Verbo acionável", "definicao": "Avançar no fluxo sem implicar aceitação ou recusa explícita do seguro.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "[Botão] Continuar · Continuar con seguro", "mla": "Continuar", "mlm": "Continuar", "mlb": "Continuar", "obs": "Mesmo label em es-419 e pt-BR. Diferente de \"Continuar con seguro\" (aceita) e \"Contratar seguro\" (compra definitiva)."}, {"termo": "Contratar", "categoria": "Verbo acionável", "definicao": "Formalizar a adesão a um seguro — ação definitiva com implicação legal de compra.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Contratar seguro · Contrataste tu seguro", "mla": "Contratar", "mlm": "Contratar", "mlb": "Contratar", "obs": "Distingue-se de \"Continuar\" (avanço) e \"Agregar\" (adição a produto existente)."}, {"termo": "Depositar", "categoria": "Verbo acionável", "definicao": "Adicionar saldo à conta Mercado Pago para utilizá-lo como meio de pagamento do seguro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Depositar dinero", "mla": "Depositar", "mlm": "Depositar", "mlb": "Depositar", "obs": ""}, {"termo": "Eligir", "categoria": "Verbo acionável", "definicao": "Selecionar uma opção dentro de um conjunto de alternativas, como plano ou cobertura.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "[Botão disabled] Elige una opción", "mla": "Elegí una opción", "mlm": "Elige una opción", "mlb": "Escolha uma opção", "obs": "Específico MLM."}, {"termo": "Eliminar", "categoria": "Verbo acionável", "definicao": "Remover um meio de pagamento alternativo associado ao seguro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Eliminaste medio de pago alternativo", "mla": "Eliminar", "mlm": "Eliminar", "mlb": "Remover", "obs": ""}, {"termo": "Gestionar", "categoria": "Verbo acionável", "definicao": "Administrar aspectos de um seguro ativo, como beneficiários, meio de pagamento ou configurações.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Gestionar → · Gestionar beneficiarios", "mla": "Gestionar", "mlm": "Gestionar", "mlb": "Gerenciar", "obs": "MLA usa \"Gestionar\"; MLB usa \"Gerenciar\". · pt-BR: \"Gerenciar\". Aparece em \"Gestionar beneficiarios\" e no link de meio de pagamento no Detalle."}, {"termo": "Iniciar", "categoria": "Verbo acionável", "definicao": "Começar um processo formal, como uma solicitação de uso de cobertura.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Iniciar solicitud · Iniciar consulta", "mla": "Iniciar", "mlm": "Iniciar", "mlb": "Iniciar", "obs": ""}, {"termo": "Modificar", "categoria": "Verbo acionável", "definicao": "Alterar uma configuração existente do seguro, como o meio de pagamento principal.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Modificaste el medio de pago principal", "mla": "Modificar", "mlm": "Modificar", "mlb": "Modificar", "obs": ""}, {"termo": "Pagar", "categoria": "Verbo acionável", "definicao": "Quitar uma cobrança pendente do seguro para manter a cobertura ativa.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "[Botão] Pagar", "mla": "Pagar", "mlm": "Pagar", "mlb": "Pagar", "obs": "Diferente de \"Contratar seguro\" (standalone): aqui confirma o pagamento principal com seguro embutido."}, {"termo": "Proteger", "categoria": "Verbo acionável", "definicao": "Aderir a uma proteção ou seguro em resposta a um risco identificado.", "jornada": "Awareness", "contexto": "Seguro | Assistência", "exemplo": "Proteger →", "mla": "Proteger", "mlm": "Proteger", "mlb": "Proteger", "obs": ""}, {"termo": "Reintentar", "categoria": "Verbo acionável", "definicao": "Repetir uma ação que falhou por erro técnico do sistema.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "⊘ Ocurrió un error. [Reintentar]", "mla": "Reintentar", "mlm": "Reintentar", "mlb": "Tentar novamente", "obs": ""}, {"termo": "Retentar", "categoria": "Verbo acionável", "definicao": "Repetir uma ação que falhou por erro técnico. Variante de 'Reintentar' — inconsistência de copy a verificar.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Retentar", "mla": "Reintentar", "mlm": "Reintentar", "mlb": "Tente novamente", "obs": "Variante de 'Reintentar'. Inconsistência de copy documentada — verificar padronização entre fluxos."}, {"termo": "Saltar", "categoria": "Verbo acionável", "definicao": "Recusar a oferta de seguro e prosseguir o fluxo original sem contratar.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "[Botão] Saltar", "mla": "—", "mlm": "Saltar", "mlb": "Pular", "obs": "MLA não usa. · Par obrigatório com \"Continuar con seguro\". Aparece em Bill Protection."}, {"termo": "Ver", "categoria": "Verbo acionável", "definicao": "Acessar e visualizar informações de um seguro, cobertura, certificado ou histórico.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Ver detalles · Ver certificado · Ver póliza · Ver historial", "mla": "Ver", "mlm": "Ver", "mlb": "Ver", "obs": ""}, {"termo": "Volver", "categoria": "Verbo acionável", "definicao": "Retornar à tela inicial do aplicativo após a conclusão de um fluxo, como contratação, cancelamento ou consulta.", "jornada": "Aquisição | Administração | Cancelamento", "contexto": "Seguro | Assistência", "exemplo": "Volver al inicio", "mla": "Volver al inicio", "mlm": "Volver al inicio", "mlb": "Voltar a início", "obs": "CTA secundário pós-conclusão de fluxo. pt-BR: 'Voltar a início' (sem contração 'ao' — confirmado via Figma)."}, {"termo": "Aprovechar", "categoria": "Outro verbo", "definicao": "Imperativo usado em mensagens promocionais que incentivam o usuário a contratar o seguro durante um período de oferta.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Aprovechá la oferta · Solo {valor} por {3 meses}", "mla": "Aprovechá la oferta", "mlm": "Aprovecha la oferta", "mlb": "Aproveite a oferta", "obs": "MLA: voseo \"Aprovechá\"."}, {"termo": "Contar", "categoria": "Outro verbo", "definicao": "Convite ao usuário para iniciar uma conversa com o assistente Maxwell.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "[campo de texto] Cuéntame...", "mla": "Contame...", "mlm": "Cuéntame...", "mlb": "Me conta...", "obs": "Placeholder do input do chat Maxwell. MLA (voseo): 'Contame...'. pt-BR: 'Me conta...'."}, {"termo": "Ocurrir", "categoria": "Outro verbo", "definicao": "Indica uma falha técnica que impediu a conclusão de uma ação no sistema.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Ocorreu um erro e estamos trabalhando para resolvê-lo.", "mla": "Ocurrió un error", "mlm": "Ocurrió un error", "mlb": "Ocorreu um erro", "obs": "Dois níveis: snackbar transitório (4s, 1ª falha) e tela full-screen dedicada (2ª falha consecutiva)."}, {"termo": "Repetir", "categoria": "Outro verbo", "definicao": "Indica que a cobrança do seguro é recorrente e se repete mensalmente com o mesmo valor.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Pagamento de R$ 9,90 / Repete todo mês.", "mla": "Se repite todos los meses", "mlm": "Se repite todos los meses", "mlb": "Repete todo mês", "obs": "MLB confirmado. Label de recorrência na tela de feedback. Par com 'Pagamento de R$ {X,XX}'."}, {"termo": "Apoyo en caso de fallecimiento", "categoria": "Cobertura", "definicao": "Cobertura que garante suporte financeiro aos beneficiários do titular em caso de morte.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo en caso de fallecimiento / Sus beneficiarios reciben hasta $ {X}.", "mla": "Apoyo en caso de fallecimiento", "mlm": "Apoyo en caso de fallecimiento", "mlb": "Apoio em caso de falecimento", "obs": "Heading formal L2 — omite o valor. Bajada: 'Tu familia recibe {valor}'. pt-BR: 'Apoio em caso de falecimento'."}, {"termo": "Apoyo en caso de invalidez", "categoria": "Cobertura", "definicao": "Cobertura que garante suporte financeiro ao titular em caso de incapacidade laboral permanente.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo en caso de invalidez / Si ya no puedes trabajar recibes hasta $ {valor}.", "mla": "Apoyo en caso de invalidez", "mlm": "Apoyo en caso de invalidez", "mlb": "Apoio em caso de invalidez", "obs": "Heading formal L2 — omite o valor. Bajada inclui condição e valor dinâmico."}, {"termo": "Apoyo por fracturas y quemaduras", "categoria": "Cobertura", "definicao": "Cobertura que garante suporte financeiro ao titular em caso de fraturas ósseas ou queimaduras graves.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo por fracturas y quemaduras graves / Recibe hasta R$ 8.000.", "mla": "Apoyo por fracturas y quemaduras", "mlm": "Apoyo por fracturas y quemaduras", "mlb": "Apoio por fraturas e queimaduras", "obs": "Qualificador 'graves' é específico do Seguro para Acidentes — ausente no Stand Alone Maxwell."}, {"termo": "Compras de productos", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa o valor de produtos comprados recentemente e roubados logo após a aquisição.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Si te roban un producto que compraste", "mla": "Compras de productos", "mlm": "Compras de productos", "mlb": "Compras de produtos", "obs": ""}, {"termo": "Consultas online", "categoria": "Cobertura", "definicao": "Cobertura que oferece acesso a consultas médicas remotas com clínicos e especialistas, disponível 24 horas.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "Consultas online con clínicos · Disponible las 24 horas", "mla": "Consultas online", "mlm": "Consultas online", "mlb": "Consultas online", "obs": "Confirmado em todos os mercados. MLM frequentemente usa \"en línea\" como alternativa a \"online\"."}, {"termo": "Daños accidentales", "categoria": "Cobertura", "definicao": "Cobertura que repara ou indeniza danos físicos não intencionais causados ao produto segurado.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Daños accidentales", "mla": "Daños accidentales", "mlm": "Daños accidentales", "mlb": "Danos acidentais", "obs": "Produto RoDa."}, {"termo": "Estafas virtuales", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa perdas financeiras causadas por fraudes digitais, phishing ou engenharia social (MLA).", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Si te estafan haciéndose pasar por un banco", "mla": "Estafas virtuales", "mlm": "Fraudes en línea", "mlb": "Golpes online", "obs": "Específico MLA. · pt-BR: \"Golpes online\" — MLB usa o coloquial \"golpes\" como equivalente direto. Mesmo conceito, dois registros de linguagem diferentes."}, {"termo": "Extensión de la garantía de fábrica", "categoria": "Cobertura", "definicao": "Cobertura que amplia o período de garantia do fabricante após o vencimento da garantia original do produto.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Extensión de la garantía de fábrica — Empieza el {fecha}", "mla": "Extensión de la garantía de fábrica", "mlm": "Extensión de la garantía de fábrica", "mlb": "Extensão da garantia de fábrica", "obs": ""}, {"termo": "Enfermedades y transplantes", "categoria": "Cobertura", "definicao": "Cobertura que oferece suporte financeiro ao titular em caso de doenças graves ou necessidade de transplante de órgão.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Enfermedades y transplantes — Hasta $ 9.999", "mla": "Enfermedades y transplantes", "mlm": "Enfermedades y transplantes", "mlb": "Doenças e transplantes", "obs": ""}, {"termo": "Fallecimiento", "categoria": "Cobertura", "definicao": "Morte do titular que aciona o pagamento do valor segurado aos beneficiários designados.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo en caso de fallecimiento", "mla": "Fallecimiento", "mlm": "Fallecimiento", "mlb": "Falecimento", "obs": "ATENÇÃO: grafias distintas — \"fallecimiento\" (es, duplo 'll') ≠ \"falecimento\" (pt, simples 'l')."}, {"termo": "Fallo por variación de voltaje", "categoria": "Cobertura", "definicao": "Cobertura que indeniza danos causados ao produto por variação ou surto de energia elétrica.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Fallo por variación de voltaje", "mla": "Fallo por variación de voltaje", "mlm": "Fallo por variación de voltaje", "mlb": "Falha por variação de voltagem", "obs": ""}, {"termo": "Fractura", "categoria": "Cobertura", "definicao": "Lesão óssea sofrida pelo titular que aciona a cobertura de acidentes pessoais.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo por quemaduras y fracturas", "mla": "Fractura", "mlm": "Fractura", "mlb": "Fratura", "obs": ""}, {"termo": "Gastos funerarios", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa as despesas funerárias do titular ou de familiares designados.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Gastos funerarios del titular — Hasta $ 9.999", "mla": "Gastos funerarios", "mlm": "Gastos funerarios", "mlb": "Despesas funerárias", "obs": ""}, {"termo": "Golpes online", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa perdas financeiras causadas por fraudes e golpes digitais (MLB). Equivalente a 'Estafas virtuales' na MLA.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Se você faz um pagamento por engano", "mla": "Estafas virtuales", "mlm": "Fraudes en línea", "mlb": "Golpes online", "obs": "MLA usa \"Estafas virtuales\"."}, {"termo": "Hurto", "categoria": "Cobertura", "definicao": "Subtração de bens do titular sem violência, coberta por seguros da vertical Account e de pertences.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Robo o hurto del producto", "mla": "Hurto", "mlm": "Hurto", "mlb": "Furto", "obs": "Diferenciação legal: robo vs. hurto."}, {"termo": "Internación", "categoria": "Cobertura", "definicao": "Hospitalização do titular que aciona o reembolso de custos por diária de internação previsto no seguro.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "Reintegro por internación — $ 455.000 por día", "mla": "Internación", "mlm": "Internación", "mlb": "Internação", "obs": "pt-BR: \"Internação\". MLM usa \"Hospitalización\" como termo mais comum no mercado mexicano."}, {"termo": "Invalidez", "categoria": "Cobertura", "definicao": "Incapacidade laboral total e permanente do titular que aciona o pagamento do valor segurado.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo en caso de invalidez", "mla": "Invalidez", "mlm": "Invalidez", "mlb": "Invalidez", "obs": "Mesmo termo em todos os mercados. Valor varia por plano."}, {"termo": "Pagos por aproximación", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa transações realizadas com o cartão por aproximação sem autorização do titular.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Se alguém usar seu cartão sem autorização", "mla": "Pagos por aproximación", "mlm": "Pagos por aproximación", "mlb": "Pagamentos por aproximação", "obs": ""}, {"termo": "Pagos y transferencias", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa movimentações financeiras realizadas na conta do usuário sem sua autorização.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Si alguien usa tu cuenta sin autorización, recibís un reembolso", "mla": "Pagos y transferencias", "mlm": "Pagos y transferencias", "mlb": "Pagamentos e transferências (dividido em itens separados)", "obs": ""}, {"termo": "Pérdida de ingresos", "categoria": "Cobertura", "definicao": "Cobertura que assume o pagamento de parcelas de crédito ou despesas do titular em caso de perda comprovada de renda.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Según tu tipo de empleo, pagamos el total de tu crédito", "mla": "Pérdida de ingresos", "mlm": "Pérdida de ingresos", "mlb": "Perda de renda", "obs": "Inclui subcasos por tipo de vínculo empregatício: CLT, autônomo, aposentado."}, {"termo": "Reembolso de gastos médicos", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa despesas com atendimento médico, exames e procedimentos de saúde.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "Reembolso de gastos médicos", "mla": "Reembolso de gastos médicos", "mlm": "Reembolso de gastos médicos", "mlb": "Reembolso de gastos médicos", "obs": "INCONSISTÊNCIA MLB: Maxwell usa 'gastos clínicos'; Ofertas Embebidas usa 'gastos médicos' para a mesma cobertura."}, {"termo": "Reintegro en medicamentos", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa uma porcentagem dos gastos com medicamentos prescritos ao segurado.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Reintegro en medicamentos [Beneficio] / Recibe el 50% de los gastos", "mla": "Reintegro en medicamentos", "mlm": "Reembolso en medicamentos", "mlb": "Reembolso em medicamentos", "obs": "Badge Beneficio. 'reintegro' (AR) ≠ 'reembolso' (MX/BR). pt-BR: 'Reembolso em medicamentos'."}, {"termo": "Retiros de efectivo", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa valores sacados em caixa eletrônico sob coerção ou roubados logo após o saque.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Si al salir del cajero te asaltan", "mla": "Retiros de efectivo", "mlm": "Retiros de efectivo", "mlb": "Saque de dinheiro", "obs": "Variante singular: 'Retiro de efectivo'. pt-BR: 'Saque em caixa eletrônico'. Também: 'Extracción en cajero automático'."}, {"termo": "Transacciones bajo amenaza", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa transações financeiras realizadas pelo titular sob coação ou ameaça física.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Si te obligan a hacer una transacción, recibís hasta {$ 0}", "mla": "Transacciones bajo amenaza", "mlm": "Transacciones bajo amenaza", "mlb": "Saque, compras e transferências sob coação", "obs": "Três formas distintas por mercado: \"si te estampan\" (MLA) / \"si te amenazan\" (MLM) / \"sob ameaça\" (MLB)."}, {"termo": "Transacciones tras robo de celular", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa movimentações realizadas por terceiros no celular ou conta do titular após o roubo do dispositivo.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Transacciones tras robo de celular", "mla": "Transacciones tras robo de celular", "mlm": "Transacciones tras robo de celular", "mlb": "Transações após roubo de celular", "obs": "pt-BR: 'Transações após roubo de celular'."}, {"termo": "Uso de tarjetas tras robo o pérdida", "categoria": "Cobertura", "definicao": "Cobertura que reembolsa o uso indevido de cartões de outros bancos conectados via Open Finance após roubo ou perda.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Uso dos cartões após roubo ou perda", "mla": "Uso de tarjetas tras robo o pérdida", "mlm": "Uso de tarjetas tras robo o pérdida", "mlb": "Uso dos cartões após roubo ou perda", "obs": "Exclusivo Open Finance — cobre cartões de outros bancos conectados. pt-BR: 'Uso dos cartões após roubo ou perda'."}, {"termo": "/mes", "categoria": "Substantivo", "definicao": "Indicador de periodicidade mensal que acompanha o valor do seguro, sinalizando que a cobrança é recorrente.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "$ 9.90 /mes", "mla": "/mes", "mlm": "/mes", "mlb": "/mês", "obs": "Invariável."}, {"termo": "Activo", "categoria": "Substantivo", "definicao": "Estado que indica que o seguro está vigente e com coberturas disponíveis para o titular.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Seguros activos · Estado: Activa", "mla": "Activo", "mlm": "Activo", "mlb": "Ativo", "obs": ""}, {"termo": "Alternativo", "categoria": "Substantivo", "definicao": "Meio de pagamento secundário acionado automaticamente quando o principal não está disponível.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Alternativo — Dinero disponible / $ 100", "mla": "Alternativo", "mlm": "Alternativo", "mlb": "Alternativo", "obs": ""}, {"termo": "Asegurado", "categoria": "Substantivo", "definicao": "Pessoa titular do seguro, cujos riscos são cobertos pelas condições da apólice.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Atención al asegurado: 0800-666-8400", "mla": "Asegurado", "mlm": "Asegurado", "mlb": "Segurado", "obs": "Termo regulatório. · pt-BR: \"Segurado\"."}, {"termo": "Aseguradora", "categoria": "Substantivo", "definicao": "Empresa parceira responsável pela operação e garantia financeira do seguro contratado.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Este seguro es operado por {Chubb}", "mla": "Aseguradora", "mlm": "Aseguradora", "mlb": "Seguradora", "obs": "Nomes variam: Chubb, Prudential, MetLife."}, {"termo": "Asistencia", "categoria": "Substantivo", "definicao": "Produto de proteção que, por restrições regulatórias, não pode ser denominado 'seguro'. Usado especificamente no produto Health.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Assistência", "exemplo": "Cancelaste tu asistencia · Seguros y asistencias", "mla": "Asistencia", "mlm": "Asistencia", "mlb": "Assistência", "obs": ""}, {"termo": "Asistente", "categoria": "Substantivo", "definicao": "Interface conversacional com IA que orienta o usuário na gestão do seguro e no uso de coberturas. Também chamado Maxwell.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Asistente · ¿Cómo puedo ayudarte?", "mla": "Asistente", "mlm": "Asistente", "mlb": "Assistente", "obs": "Nome da seção; Maxwell é o nome do assistente."}, {"termo": "Assinatura mensal", "categoria": "Substantivo", "definicao": "Modelo de cobrança recorrente do seguro, debitado mensalmente do meio de pagamento do titular.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Descrição: Assinatura mensal", "mla": "Suscripción mensual", "mlm": "Suscripción mensual", "mlb": "Assinatura mensal", "obs": "Exclusivo MLB. Descrição do modelo de cobrança recorrente no detalhe de transação. es-419: 'Suscripción mensual'."}, {"termo": "Atención al asegurado", "categoria": "Substantivo", "definicao": "Canal oficial de suporte regulatório ao segurado, com número de contato para dúvidas e reclamações (obrigatório pela SSN na MLA).", "jornada": "Administração", "contexto": "Seguro", "exemplo": "Atención al asegurado: 0800-666-8400", "mla": "Atención al asegurado", "mlm": "Atención al asegurado", "mlb": "Atendimento ao segurado", "obs": "Específico MLA (SSN)."}, {"termo": "Beneficiario", "categoria": "Substantivo", "definicao": "Pessoa designada pelo titular para receber o valor segurado em caso de falecimento.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Gestionar beneficiarios · Registrá a tus beneficiarios", "mla": "Beneficiario", "mlm": "Beneficiario", "mlb": "Beneficiário", "obs": "A soma dos percentuais de todos os beneficiários deve ser 100%."}, {"termo": "Beneficio", "categoria": "Substantivo", "definicao": "Item adicional incluído no seguro que agrega valor além das coberturas de sinistro, como sorteios, consultas médicas ou reintegros.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "[Badge] Beneficio · Coberturas y beneficios", "mla": "Beneficio", "mlm": "Beneficio", "mlb": "Benefício", "obs": "Tag visual ao lado do título da cobertura na L2. Diferente de \"Novedad\" (novidade) e \"OFERTA\" (desconto)."}, {"termo": "Cancelación", "categoria": "Substantivo", "definicao": "Encerramento do seguro, por decisão do usuário ou por condição automática como falta de pagamento ou perda de elegibilidade.", "jornada": "Cancelamento", "contexto": "Seguro | Assistência", "exemplo": "Cancelación de domiciliación · Cancelación por límite de edad", "mla": "Cancelación", "mlm": "Cancelación", "mlb": "Cancelamento", "obs": "Múltiplos subtipos."}, {"termo": "Cargos recurrentes", "categoria": "Substantivo", "definicao": "Autorização legal do débito recorrente do seguro no cartão de crédito do usuário (específico MLM).", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Aceptación de cargos recurrentes", "mla": "N/A", "mlm": "Cargos recurrentes", "mlb": "N/A", "obs": "Específico regulação mexicana."}, {"termo": "Cashback", "categoria": "Substantivo", "definicao": "Devolução parcial do valor pago pelo seguro, concedida como benefício de contratação no primeiro mês.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "$ {95} de cashback el primer mes", "mla": "Cashback", "mlm": "Cashback", "mlb": "Cashback", "obs": "Inglês mantido em todas as variantes."}, {"termo": "Certificado", "categoria": "Substantivo", "definicao": "Documento que comprova a contratação e vigência do seguro pelo titular.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Ver certificado · Consultar certificado", "mla": "Certificado", "mlm": "Certificado", "mlb": "Certificado", "obs": ""}, {"termo": "Clave Pix", "categoria": "Substantivo", "definicao": "Identificador do usuário no sistema de pagamentos instantâneos brasileiro, podendo ser usado para receber reembolsos do seguro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Clave Pix — (11) 99540-9315", "mla": "N/A", "mlm": "N/A", "mlb": "Chave Pix", "obs": "Específico MLB."}, {"termo": "Cobertura", "categoria": "Substantivo", "definicao": "Proteção específica incluída no seguro que ampara o titular em determinado risco ou situação.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Conoce las {4} coberturas · Lo que cubre el seguro", "mla": "Cobertura", "mlm": "Cobertura", "mlb": "Cobertura", "obs": "Plural na seção; singular nos itens. · pt-BR: \"Cobertura\". Aparece como singular e plural."}, {"termo": "Con seguro", "categoria": "Substantivo", "definicao": "Opção pela qual o usuário escolhe incluir o seguro em um fluxo que apresenta a escolha entre protegido e desprotegido.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "⊙ Con seguro — $ {100}{xx} /mes", "mla": "Con seguro", "mlm": "Con seguro", "mlb": "Com seguro", "obs": "Par obrigatório com \"Sin seguro\". Exclusivo de telas com seletor de opções."}, {"termo": "Condiciones generales", "categoria": "Substantivo", "definicao": "Documento legal que detalha as condições gerais do contrato de seguro, obrigatório na regulação mexicana.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "acepto las Condiciones generales", "mla": "Condiciones generales", "mlm": "Condiciones generales", "mlb": "Condições gerais", "obs": "Específico regulação mexicana."}, {"termo": "Contactless", "categoria": "Substantivo", "definicao": "Tecnologia de pagamento por aproximação via NFC que pode ser coberta por seguros da vertical Account em caso de uso não autorizado.", "jornada": "Awareness", "contexto": "Seguro", "exemplo": "Contactless — Insertá la tarjeta en un lector", "mla": "Contactless", "mlm": "Contactless", "mlb": "Contactless", "obs": "Inglês mantido."}, {"termo": "Contratación", "categoria": "Substantivo", "definicao": "Processo formal de adesão ao seguro, desde a aceitação da oferta até a ativação da apólice.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Contratación en proceso · Contratación incompleta", "mla": "Contratación", "mlm": "Contratación", "mlb": "Contratação", "obs": ""}, {"termo": "Contratación", "categoria": "Substantivo", "definicao": "Processo formal de adesão ao seguro, desde a aceitação da oferta até a ativação da apólice.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Contratación de Seguro / $ 120 / Seguro de Vida", "mla": "Contratación de Seguro", "mlm": "Contratación de Seguro", "mlb": "Contratação de Seguro", "obs": "Label de tipo de transação no extrato — identifica cobranças recorrentes. pt-BR: 'Contratação de Seguro'."}, {"termo": "Costo Anual Total", "categoria": "Substantivo", "definicao": "Indicador regulatório que expressa o custo efetivo total do crédito associado ao seguro em base anual (CAT na regulação mexicana).", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Costo Anual Total — 104.00%", "mla": "Costo Financiero Total (CFT)", "mlm": "Costo Anual Total (CAT)", "mlb": "Custo Efetivo Anual (CET)", "obs": ""}, {"termo": "Crédito", "categoria": "Substantivo", "definicao": "Linha de crédito do usuário que pode ser protegida por um seguro ou utilizada como meio de pagamento da cobertura.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "agregar un seguro a tu crédito", "mla": "Crédito", "mlm": "Crédito", "mlb": "Crédito", "obs": ""}, {"termo": "Cuenta", "categoria": "Substantivo", "definicao": "Conta do usuário no Mercado Pago, podendo ser associada a um seguro ou utilizada como meio de pagamento.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "En tu cuenta Mercado Pago · datos de tu cuenta", "mla": "Cuenta", "mlm": "Cuenta", "mlb": "Conta", "obs": ""}, {"termo": "Cuota", "categoria": "Substantivo", "definicao": "Parcela individual de pagamento do seguro, cobrada mensalmente. Equivalente a 'mensualidad' na Argentina.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Te reembolsaremos la cuota de $ {0,00}", "mla": "Cuota", "mlm": "Mensualidad", "mlb": "Parcela", "obs": "MLA usa \"cuota\" com frequência."}, {"termo": "Datos", "categoria": "Substantivo", "definicao": "Informações pessoais do titular necessárias para validar a elegibilidade e concluir a contratação do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Completar datos · algunos datos de tu cuenta", "mla": "Datos", "mlm": "Datos", "mlb": "Dados", "obs": ""}, {"termo": "Deducible", "categoria": "Substantivo", "definicao": "Valor que o segurado arca do próprio bolso antes que a cobertura do seguro entre em vigor.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Deducible / $ 1.000", "mla": "Deducible", "mlm": "Deducible", "mlb": "Franquia", "obs": "Monto que o segurado paga antes da cobertura entrar em vigor. pt-BR: 'Franquia'."}, {"termo": "Descuento", "categoria": "Substantivo", "definicao": "Redução temporária no preço do seguro como incentivo à contratação, válida por um período determinado.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Precio con descuento · Precio sin descuento", "mla": "Descuento", "mlm": "Descuento", "mlb": "Desconto", "obs": ""}, {"termo": "Despesas cobertas / Servicios cubiertos", "categoria": "Substantivo", "definicao": "Tipos de contas e serviços elegíveis para proteção pelo seguro de gastos, como energia, internet, impostos e celular.", "jornada": "Awareness | Administração", "contexto": "Seguro", "exemplo": "energia, gás, saneamento, impostos, internet e celular", "mla": "Servicios cubiertos", "mlm": "Servicios cubiertos", "mlb": "Despesas cobertas", "obs": "Tipos variam por país."}, {"termo": "Después", "categoria": "Substantivo", "definicao": "Indica o preço regular do seguro que começa a ser cobrado após o encerramento do período promocional.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Después, $ {39.00}/mes", "mla": "Después", "mlm": "Después", "mlb": "Depois", "obs": ""}, {"termo": "Detalle del seguro", "categoria": "Substantivo", "definicao": "Área de autogestão do seguro contratado onde o usuário acompanha status, coberturas, pagamentos e realiza solicitações.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Ir al Detalle del seguro", "mla": "Detalle del seguro", "mlm": "Detalle del seguro", "mlb": "Detalhe do seguro", "obs": ""}, {"termo": "Dinero disponible", "categoria": "Substantivo", "definicao": "Saldo disponível na conta Mercado Pago do usuário, que pode ser utilizado como meio de pagamento do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Dinero disponible — $ 100", "mla": "Dinero disponible", "mlm": "Dinero disponible", "mlb": "Dinheiro disponível", "obs": ""}, {"termo": "Dirección", "categoria": "Substantivo", "definicao": "Endereço de residência do titular, exigido como critério de elegibilidade em determinados seguros.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Necesitás completar tu dirección", "mla": "Dirección", "mlm": "Dirección", "mlb": "Endereço", "obs": ""}, {"termo": "Disponible", "categoria": "Substantivo", "definicao": "Estado que indica que um produto, plano ou recurso está acessível e pode ser contratado ou utilizado.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "Productos disponibles · Dinero disponible", "mla": "Disponible", "mlm": "Disponible", "mlb": "Disponível", "obs": ""}, {"termo": "Domiciliación", "categoria": "Substantivo", "definicao": "Autorização formal de débito automático do seguro em conta bancária, obrigatória na regulação mexicana quando o meio de pagamento é a conta MP.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Formato de domiciliación · Aceptación de domiciliación", "mla": "N/A", "mlm": "Domiciliación", "mlb": "Débito automático", "obs": "Específico MLM."}, {"termo": "Efectivo", "categoria": "Substantivo", "definicao": "Dinheiro em espécie sacado em caixa eletrônico pelo titular, coberto em seguros da vertical Account em caso de roubo após o saque.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Retiros de efectivo", "mla": "Efectivo", "mlm": "Efectivo", "mlb": "Dinheiro", "obs": ""}, {"termo": "Enfermedad", "categoria": "Substantivo", "definicao": "Condição de saúde grave do titular que aciona coberturas de apoio financeiro ou reembolso de despesas médicas.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Apoyo ante enfermedades · Enfermedades y transplantes", "mla": "Enfermedad", "mlm": "Enfermedad", "mlb": "Doença", "obs": ""}, {"termo": "Esencial", "categoria": "Substantivo", "definicao": "Plano de entrada de seguros com múltiplas faixas, que oferece coberturas básicas a um custo reduzido.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Esencial $ 9.000", "mla": "Esencial", "mlm": "Esencial", "mlb": "Essencial", "obs": "pt-BR: \"Essencial\" (duplo 's'). Única variação ortográfica entre mercados neste vocabulário."}, {"termo": "Estado de la póliza", "categoria": "Substantivo", "definicao": "Situação atual do contrato de seguro do titular, podendo ser ativo, pendente, cancelado ou finalizado.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "● Estado de la póliza: Activa", "mla": "Estado de la póliza", "mlm": "Estado de la póliza", "mlb": "Status da apólice", "obs": ""}, {"termo": "Exclusivo de Premium", "categoria": "Substantivo", "definicao": "Indicação de que uma cobertura específica está disponível apenas para assinantes do plano Premium.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Exclusivo de Premium", "mla": "Exclusivo de Premium", "mlm": "Exclusivo de Premium", "mlb": "Exclusivo do Premium", "obs": ""}, {"termo": "Finalizado", "categoria": "Substantivo", "definicao": "Estado que indica que o seguro ou solicitação chegou ao fim por uma razão prevista, como término de vigência ou uso total da cobertura.", "jornada": "Administração | Cancelamento", "contexto": "Seguro | Assistência", "exemplo": "Finalizado el {fecha} · Seguro finalizado", "mla": "Finalizado", "mlm": "Finalizado", "mlb": "Finalizado", "obs": ""}, {"termo": "Formato de domiciliación", "categoria": "Substantivo", "definicao": "Documento legal de autorização do débito automático do seguro em conta bancária, obrigatório na regulação mexicana.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Formato de domiciliación — Como cliente de MercadoLibre...", "mla": "N/A", "mlm": "Formato de domiciliación", "mlb": "N/A", "obs": "Específico MLM."}, {"termo": "Fraude", "categoria": "Substantivo", "definicao": "Uso não autorizado da conta ou cartão do titular, ou engano que resulte em prejuízo financeiro.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Cancelamento por fraude", "mla": "Fraude", "mlm": "Fraude", "mlb": "Fraude", "obs": ""}, {"termo": "Gratis", "categoria": "Substantivo", "definicao": "Indicação de que o seguro não terá custo durante o período promocional inicial, antes do início da cobrança regular.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "GRATIS · GRÁTIS", "mla": "GRATIS", "mlm": "GRATIS", "mlb": "GRÁTIS", "obs": "Caixa alta intencional. · Fundo verde (distinto do amarelo de \"OFERTA\"). Par obrigatório com o preço de continuidade pós-período."}, {"termo": "Garantía", "categoria": "Substantivo", "definicao": "Cobertura que protege o produto adquirido contra defeitos de fabricação ou falhas de serviço por um período determinado.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Garantía Extendida · Seguros y garantías", "mla": "Garantía", "mlm": "Garantía", "mlb": "Garantia", "obs": ""}, {"termo": "Gastos médicos", "categoria": "Substantivo", "definicao": "Despesas com atendimento médico, exames e procedimentos elegíveis para reembolso pelo seguro.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "Reintegro de gastos médicos — Até R$ 9.999", "mla": "Gastos médicos", "mlm": "Gastos médicos", "mlb": "Gastos médicos", "obs": ""}, {"termo": "Hasta", "categoria": "Substantivo", "definicao": "Indica o valor máximo que o seguro cobre ao titular em caso de sinistro.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Hasta $ 9.999 · Até R$ 9.999", "mla": "Hasta", "mlm": "Hasta", "mlb": "Até", "obs": ""}, {"termo": "Hermano", "categoria": "Substantivo", "definicao": "Vínculo familiar atribuído ao beneficiário designado pelo titular — irmão do segurado.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Caio Viana / Hermano / 50%", "mla": "Hermano", "mlm": "Hermano", "mlb": "Irmão", "obs": "Label de vínculo familiar do beneficiário — irmão. Exibido no card de beneficiário dentro do Maxwell."}, {"termo": "Hija", "categoria": "Substantivo", "definicao": "Vínculo familiar atribuído ao beneficiário designado pelo titular — filha do segurado.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Bianca Micheletti / Hija / 25%", "mla": "Hija", "mlm": "Hija", "mlb": "Filha", "obs": "Label de vínculo familiar feminino do beneficiário — filha. Par com 'Hermano'."}, {"termo": "Historial de solicitudes", "categoria": "Substantivo", "definicao": "Registro de todas as solicitações de uso de cobertura realizadas pelo titular, com seus respectivos status e resultados.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Historial de solicitudes", "mla": "Historial de solicitudes", "mlm": "Historial de solicitudes", "mlb": "Histórico de solicitações", "obs": ""}, {"termo": "Indemnización", "categoria": "Substantivo", "definicao": "Valor pago pela seguradora ao titular ou beneficiários quando um sinistro coberto é validado e aprovado.", "jornada": "Administração | Cancelamento", "contexto": "Seguro", "exemplo": "Seguro finalizado por indemnización", "mla": "Indemnización", "mlm": "Indemnización", "mlb": "Indenização", "obs": "Termo legal do contrato."}, {"termo": "Ingresos", "categoria": "Substantivo", "definicao": "Fonte de renda do titular que, em caso de perda, aciona as coberturas de proteção financeira do seguro.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Pérdida de ingresos · si perdés tus ingresos", "mla": "Ingresos", "mlm": "Ingresos", "mlb": "Renda", "obs": "Cobertura principal de Financial."}, {"termo": "Límite", "categoria": "Substantivo", "definicao": "Valor total disponível no cartão de crédito do usuário, que pode ser protegido por um seguro em caso de perda de renda.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Agrega protección a tu nuevo límite", "mla": "Límite", "mlm": "Límite", "mlb": "Limite", "obs": ""}, {"termo": "Línea de crédito", "categoria": "Substantivo", "definicao": "Crédito disponível na conta Mercado Pago do usuário, que pode ser utilizado como meio de pagamento do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Línea de crédito / Disponible: $ 10.550", "mla": "Línea de crédito", "mlm": "Línea de crédito", "mlb": "Linha de crédito", "obs": "Opção de meio de pagamento — crédito disponível na conta MP. Exibido com valor disponível."}, {"termo": "Medio de pago", "categoria": "Substantivo", "definicao": "Instrumento financeiro associado ao débito recorrente do seguro, podendo ser principal ou alternativo.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Medio de pago — Santander **** 1243", "mla": "Medio de pago", "mlm": "Medio de pago", "mlb": "Meio de pagamento", "obs": "Tipos: principal e alternativo."}, {"termo": "Medio de pago alternativo", "categoria": "Substantivo", "definicao": "Instrumento financeiro secundário acionado automaticamente para o débito do seguro quando o meio principal não está disponível.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Podés configurar otro medio de pago alternativo", "mla": "Medio de pago alternativo", "mlm": "Medio de pago alternativo", "mlb": "Meio de pagamento alternativo", "obs": ""}, {"termo": "Mensualidad", "categoria": "Substantivo", "definicao": "Valor cobrado mensalmente pelo seguro, debitado do meio de pagamento do titular.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Te cobraremos la última mensualidad", "mla": "Mensualidad / Cuota", "mlm": "Mensualidad", "mlb": "Mensalidade", "obs": "MLA também usa \"cuota\"."}, {"termo": "Mensualidad fija", "categoria": "Substantivo", "definicao": "Modalidade de pagamento em que o valor mensal do seguro permanece fixo durante toda a vigência.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "12x $ 93.75 mensualidad fija", "mla": "Cuota fija", "mlm": "Mensualidad fija", "mlb": "Parcelas fixas", "obs": ""}, {"termo": "NIP", "categoria": "Substantivo", "definicao": "Código de segurança pessoal do cartão do usuário, específico do México. Equivalente ao PIN em outros mercados.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Cambiar NIP", "mla": "PIN", "mlm": "NIP", "mlb": "PIN / Senha", "obs": "Específico MLM. · Exclusivo MLM (México). AR e BR usam PIN. Pode ser alterado no app via \"Cambiar NIP\"."}, {"termo": "Novedad", "categoria": "Substantivo", "definicao": "Indicação de que um benefício ou funcionalidade foi adicionado recentemente ao produto de seguro.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Sorteio mensual — Novedad", "mla": "Novedad", "mlm": "Novedad", "mlb": "Novidade", "obs": "Badge/pill que sinaliza benefício ou funcionalidade nova. Diferente de 'OFERTA' (desconto) e 'Beneficio' (tipo de cobertura)."}, {"termo": "OFF", "categoria": "Substantivo", "definicao": "Percentual de desconto aplicado sobre o preço regular do seguro durante um período promocional.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "90% OFF POR 3 MESES", "mla": "OFF", "mlm": "OFF", "mlb": "OFF", "obs": "Inglês mantido."}, {"termo": "Oferta", "categoria": "Substantivo", "definicao": "Condição promocional com preço reduzido aplicada ao seguro por tempo limitado para incentivar a contratação.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Oferta 🔥 · Aprovecha la oferta", "mla": "Oferta", "mlm": "Oferta", "mlb": "Oferta", "obs": "Badge pill com Lottie animado. · Aparece com emoji 🔥 e fundo amarelo. Diferente de \"GRATIS\" (meses sem cobrança)."}, {"termo": "Ofertas exclusivas", "categoria": "Substantivo", "definicao": "Benefícios e promoções acessíveis apenas a usuários que completam seus dados cadastrais ou atendem a critérios de elegibilidade.", "jornada": "Awareness", "contexto": "Seguro | Assistência", "exemplo": "podrás tener acceso a ofertas exclusivas", "mla": "Ofertas exclusivas", "mlm": "Ofertas exclusivas", "mlb": "Ofertas exclusivas", "obs": ""}, {"termo": "Otros medios de pago", "categoria": "Substantivo", "definicao": "Instrumentos financeiros de terceiros, como cartões de outros bancos, disponíveis como opção de pagamento além dos meios nativos do Mercado Pago.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Otros medios de pago / HSBC **** 1234", "mla": "Otros medios de pago", "mlm": "Otros medios de pago", "mlb": "Outros meios de pagamento", "obs": "Cabeçalho de seção que agrupa meios de pagamento adicionais além dos principais (saldo e crédito MP)."}, {"termo": "Pago", "categoria": "Substantivo", "definicao": "Cobrança recorrente do seguro debitada periodicamente do meio de pagamento do titular.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Pago pendiente · Detalle del pago", "mla": "Pago", "mlm": "Pago", "mlb": "Pagamento", "obs": ""}, {"termo": "Pago pendiente", "categoria": "Substantivo", "definicao": "Estado que indica que o seguro tem uma cobrança em aberto que não pôde ser debitada com sucesso.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "⊘ Pago pendiente", "mla": "Pago pendiente", "mlm": "Pago pendiente", "mlb": "Pagamento pendente", "obs": ""}, {"termo": "Pendiente", "categoria": "Substantivo", "definicao": "Estado que indica que uma solicitação ou pagamento aguarda uma ação do usuário ou da seguradora para progredir.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Pago pendiente · {N} pago(s) pendiente(s)", "mla": "Pendiente", "mlm": "Pendiente", "mlb": "Pendente", "obs": ""}, {"termo": "Pertenencias", "categoria": "Substantivo", "definicao": "Bens e objetos pessoais do titular que podem ser cobertos pelo seguro em caso de roubo ou dano.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Pertenencias — Si te asaltan en la calle", "mla": "Pertenencias", "mlm": "Pertenencias", "mlb": "Pertences / Bens", "obs": "pt-BR: \"Pertences\"."}, {"termo": "Plus", "categoria": "Substantivo", "definicao": "Plano intermediário de seguros com cobertura mais ampla que o Esencial, a um custo proporcional.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Plus — Apoyo ante enfermedades para vos", "mla": "Plus", "mlm": "Plus", "mlb": "Plus", "obs": "Mesmo label em todos os mercados. Frequentemente acompanha badge \"OFERTA\" por preço promocional no primeiro mês."}, {"termo": "Premium", "categoria": "Substantivo", "definicao": "Plano de maior valor e abrangência dentro de uma linha de seguros, com acesso a benefícios exclusivos.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Premium $ 12.000 · Exclusivo de Premium", "mla": "Premium", "mlm": "Premium", "mlb": "Premium", "obs": "Mesmo termo em todas as variantes."}, {"termo": "Prima", "categoria": "Substantivo", "definicao": "Valor calculado pela seguradora correspondente ao custo do seguro, utilizado em contextos técnicos e regulatórios.", "jornada": "Aquisição | Administração", "contexto": "Seguro", "exemplo": "Valor de la prima en pesos calculada a la UF", "mla": "Prima", "mlm": "Prima", "mlb": "Prêmio", "obs": "Termo técnico/regulatório (MLC). · pt-BR: \"Prêmio\"."}, {"termo": "Principal", "categoria": "Substantivo", "definicao": "Meio de pagamento prioritário associado ao débito do seguro, acionado em primeiro lugar a cada cobrança.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Principal — Nubank **** 1243", "mla": "Principal", "mlm": "Principal", "mlb": "Principal", "obs": ""}, {"termo": "Producto", "categoria": "Substantivo", "definicao": "Item adquirido no marketplace que pode ser coberto por um seguro ou garantia estendida.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Seguro contra robo y daños — {Nombre del producto}", "mla": "Producto", "mlm": "Producto", "mlb": "Produto", "obs": ""}, {"termo": "Protección", "categoria": "Substantivo", "definicao": "Benefício de segurança financeira oferecido pelo seguro ao titular contra riscos específicos.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Agrega protección extra a tu tarjeta · Protección contra robos y daños", "mla": "Protección", "mlm": "Protección", "mlb": "Proteção", "obs": ""}, {"termo": "Préstamo", "categoria": "Substantivo", "definicao": "Empréstimo pessoal do usuário que pode ser protegido por um seguro em caso de perda de renda ou falecimento.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Préstamo Personal · Préstamo Protegido", "mla": "Préstamo", "mlm": "Préstamo", "mlb": "Empréstimo", "obs": ""}, {"termo": "Póliza", "categoria": "Substantivo", "definicao": "Contrato formal do seguro que estabelece as condições, coberturas e obrigações entre segurado e seguradora.", "jornada": "Aquisição | Administração | Cancelamento", "contexto": "Seguro", "exemplo": "acepto el envío de la póliza · Tu póliza finalizó", "mla": "Certificado", "mlm": "Póliza", "mlb": "Apólice", "obs": "MLA/MLB preferem \"certificado\" na UI. · pt-BR: \"Apólice\". Aparece em \"Ver póliza\" e como referência de modificação."}, {"termo": "Recomendado", "categoria": "Substantivo", "definicao": "Indicação do plano mais adequado ao perfil do usuário dentro de uma seleção de opções disponíveis.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "[Badge] Recomendado", "mla": "Recomendado", "mlm": "Recomendado", "mlb": "Recomendado", "obs": "Diferente de \"Recomendado para ti\" (título de seção do Hub)."}, {"termo": "Reembolso", "categoria": "Substantivo", "definicao": "Valor devolvido ao titular pela seguradora como compensação financeira por um sinistro coberto.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "recibes un reembolso de hasta $ {0}", "mla": "Reembolso", "mlm": "Reembolso", "mlb": "Indenização", "obs": "Diferença semântica: \"reembolso\" ≠ \"indemnización\"."}, {"termo": "Reintegro", "categoria": "Substantivo", "definicao": "Devolução de gastos comprovados pelo titular, como despesas médicas, medicamentos ou funerárias. Variante de 'reembolso' usada principalmente na MLA.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Reintegro por internación · Reintegro en medicamentos", "mla": "Reintegro", "mlm": "Reintegro", "mlb": "Reembolso", "obs": "Mais específico que \"reembolso\" (#4)."}, {"termo": "Robo", "categoria": "Substantivo", "definicao": "Subtração de bens do titular mediante violência ou ameaça, coberta por seguros da vertical Account e de pertences.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Seguro contra robo · si te roban", "mla": "Robo", "mlm": "Robo", "mlb": "Roubo", "obs": ""}, {"termo": "Saldo en cuenta", "categoria": "Substantivo", "definicao": "Saldo disponível na conta Mercado Pago do usuário, que pode ser utilizado como meio de pagamento do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Saldo en cuenta / $ 4.120", "mla": "Saldo en cuenta", "mlm": "Saldo en cuenta", "mlb": "Saldo em conta", "obs": "Opção de meio de pagamento — débito do saldo disponível na conta MP. Exibido com valor disponível."}, {"termo": "Seguro", "categoria": "Substantivo", "definicao": "Produto de proteção financeira que cobre o titular contra riscos específicos mediante uma cobrança recorrente.", "jornada": "Awareness | Aquisição | Administração | Cancelamento", "contexto": "Seguro | Assistência", "exemplo": "Agrega un seguro a tu tarjeta · Contrataste tu seguro · Cancelar seguro", "mla": "Seguro", "mlm": "Seguro", "mlb": "Seguro", "obs": "Abrange múltiplos produtos."}, {"termo": "Seguro social", "categoria": "Substantivo", "definicao": "Vínculo empregatício formal com contribuição previdenciária que determina o tipo de cobertura aplicável ao seguro de perda de renda.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Con seguro social: si te despiden de forma injustificada", "mla": "Seguro social", "mlm": "Seguro social", "mlb": "CLT", "obs": ""}, {"termo": "Seguros y garantías", "categoria": "Substantivo", "definicao": "Seção do aplicativo que centraliza todos os produtos de proteção disponíveis e contratados pelo usuário.", "jornada": "Awareness | Administração", "contexto": "Seguro | Assistência", "exemplo": "← Seguros y garantías (header)", "mla": "Seguros y asistencias", "mlm": "Seguros y garantías", "mlb": "Seguros e assistências", "obs": "Variantes por site."}, {"termo": "Sepelio", "categoria": "Substantivo", "definicao": "Conjunto de despesas funerárias do falecimento do titular ou familiar designado, elegíveis para reembolso pelo seguro.", "jornada": "Awareness | Aquisição", "contexto": "Seguro", "exemplo": "Reintegro por gastos de sepelio", "mla": "Sepelio", "mlm": "Sepelio", "mlb": "Funeral", "obs": "Duas variantes: titular e familiares."}, {"termo": "Sin seguro", "categoria": "Substantivo", "definicao": "Opção pela qual o usuário decide prosseguir em um fluxo sem contratar o seguro oferecido.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "○ Sin seguro", "mla": "Sin seguro", "mlm": "Sin seguro", "mlb": "Sem seguro", "obs": "Par obrigatório com \"Con seguro\"."}, {"termo": "Solicitud", "categoria": "Substantivo", "definicao": "Pedido formal iniciado pelo titular para utilizar uma cobertura do seguro em caso de sinistro.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Iniciar solicitud · Tus solicitudes", "mla": "Solicitud", "mlm": "Solicitud", "mlb": "Solicitação", "obs": ""}, {"termo": "Solo por", "categoria": "Substantivo", "definicao": "Expressão que precede o valor promocional do seguro, enfatizando o custo reduzido durante o período de oferta.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Solo por $ 9.90 /mes", "mla": "Solo por", "mlm": "Solo por", "mlb": "Por apenas", "obs": "pt-BR: 'Por apenas' / 'Somente por'. Variante coloquial para destacar preço baixo."}, {"termo": "Sorteo", "categoria": "Substantivo", "definicao": "Benefício adicional que garante ao titular a participação automática em sorteios periódicos com premiação em dinheiro.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Sorteos — participás automaticamente", "mla": "Sorteo", "mlm": "Sorteo", "mlb": "Sorteio", "obs": ""}, {"termo": "Suma asegurada", "categoria": "Substantivo", "definicao": "Valor máximo que a seguradora se compromete a pagar ao titular ou beneficiários em caso de sinistro coberto.", "jornada": "Aquisição | Administração", "contexto": "Seguro", "exemplo": "Suma asegurada / $ 50.000", "mla": "Suma asegurada", "mlm": "Suma asegurada", "mlb": "Valor segurado", "obs": "Monto máximo coberto em caso de sinistro. pt-BR: 'Valor segurado' / 'Soma segurada' (duas variantes)."}, {"termo": "Suscripción", "categoria": "Substantivo", "definicao": "Modelo de cobrança recorrente do seguro, renovado automaticamente a cada período.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "La suscripción de tu Seguro está al día", "mla": "Suscripción", "mlm": "Pago", "mlb": "Mensalidade", "obs": "MLM usa \"pago\" no lugar."}, {"termo": "Tarjeta", "categoria": "Substantivo", "definicao": "Cartão de débito ou crédito do usuário associado ao Mercado Pago, que pode ser protegido por seguro ou utilizado como meio de pagamento.", "jornada": "Awareness | Aquisição | Administração", "contexto": "Seguro", "exemplo": "Agrega un seguro a tu tarjeta · Ir a mi tarjeta", "mla": "Tarjeta", "mlm": "Tarjeta", "mlb": "Cartão", "obs": ""}, {"termo": "Tarjeta de crédito", "categoria": "Substantivo", "definicao": "Cartão de crédito cadastrado na conta do usuário, disponível como meio de pagamento do seguro.", "jornada": "Aquisição | Administração", "contexto": "Seguro", "exemplo": "Tarjeta de crédito / Visa **** 1234", "mla": "Tarjeta de crédito", "mlm": "Tarjeta de crédito", "mlb": "Cartão de crédito", "obs": "Opção de meio de pagamento — cartão de crédito cadastrado. Exibido com bandeira e final do número."}, {"termo": "Tasa de interés", "categoria": "Substantivo", "definicao": "Percentual anual de juros aplicado sobre o valor do crédito vinculado ao seguro, exigido por regulação.", "jornada": "Aquisição", "contexto": "Seguro", "exemplo": "Tasa de interés Anual — 90.00%", "mla": "Tasa de interés", "mlm": "Tasa de interés", "mlb": "Juros anuais", "obs": ""}, {"termo": "Total", "categoria": "Substantivo", "definicao": "Plano de maior abrangência dentro de uma linha de seguros, com o conjunto mais completo de coberturas disponíveis.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Total — Reintegro por internación para vos", "mla": "Total", "mlm": "Total", "mlb": "Total", "obs": "Mesmo label em todos os mercados. Par semântico com \"Esencial\" e \"Plus\"."}, {"termo": "Tus contrataciones", "categoria": "Substantivo", "definicao": "Área que reúne todos os seguros ativos e o histórico de contratações do usuário.", "jornada": "Administração", "contexto": "Seguro | Assistência", "exemplo": "Tus contrataciones / Ver historial →", "mla": "Tus contrataciones", "mlm": "Tus contrataciones", "mlb": "Suas contratações", "obs": "Seção do Hub com seguros ativos. Primeiro ponto de acesso às apólices ativas."}, {"termo": "Términos y condiciones", "categoria": "Substantivo", "definicao": "Documento legal que rege as condições de uso, direitos e obrigações relacionados ao seguro contratado.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Al continuar, aceptás los Términos y condiciones", "mla": "Términos y condiciones", "mlm": "Términos y condiciones", "mlb": "Termos e condições", "obs": ""}, {"termo": "UF (Unidad de Fomento)", "categoria": "Substantivo", "definicao": "Unidade monetária indexada à inflação usada no Chile para definir o valor das coberturas e primas de seguros.", "jornada": "Aquisição | Administração", "contexto": "Seguro", "exemplo": "Hasta UF {20}", "mla": "N/A", "mlm": "N/A", "mlb": "N/A", "obs": "Específico MLC."}, {"termo": "Vigencia", "categoria": "Substantivo", "definicao": "Período durante o qual o seguro está ativo e suas coberturas estão disponíveis para o titular.", "jornada": "Aquisição | Administração", "contexto": "Seguro | Assistência", "exemplo": "Vigencia", "mla": "Vigencia", "mlm": "Vigencia", "mlb": "Vigência", "obs": "Período de validade do seguro. pt-BR: 'Vigência'."}, {"termo": "el primer mes", "categoria": "Substantivo", "definicao": "Período inicial do seguro com condição especial de preço — gratuito ou com desconto — antes do início da cobrança regular.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "$ 9,90 el primer mes", "mla": "el primer mes", "mlm": "el primer mes", "mlb": "no primeiro mês", "obs": "Par obrigatório com 'los meses siguientes'. pt-BR: 'no primeiro mês'."}, {"termo": "los meses siguientes", "categoria": "Substantivo", "definicao": "Período posterior à promoção inicial em que o seguro passa a ser cobrado pelo preço regular.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "$ 1.000 los meses siguientes", "mla": "los meses siguientes", "mlm": "los meses siguientes", "mlb": "Depois, R$ {X} /mês", "obs": "Qualificador temporal do preço regular após período de desconto. pt-BR: 'Depois, R$ {X} /mês'. Par com 'el primer mes'."}, {"termo": "¡Listo!", "categoria": "Substantivo", "definicao": "Confirmação de que uma ação foi concluída com sucesso, como a contratação ou alteração do seguro.", "jornada": "Aquisição", "contexto": "Seguro | Assistência", "exemplo": "¡Listo! Ya podés usar tu tarjeta", "mla": "¡Listo!", "mlm": "¡Listo!", "mlb": "Pronto!", "obs": ""}, {"termo": "¡Todo digital!", "categoria": "Substantivo", "definicao": "Expressão que comunica que toda a gestão do seguro é realizada de forma digital, sem necessidade de processos físicos ou presenciais.", "jornada": "Awareness | Aquisição", "contexto": "Seguro | Assistência", "exemplo": "Protegé transferencias, compras y retiros. ¡Todo digital!", "mla": "¡Todo digital!", "mlm": "¡Todo digital!", "mlb": "100% digital!", "obs": ""}];
+
+const catClass = {
+  'Nome de seguro': 'produto',
+  'Verbo acionável': 'verbo',
+  'Outro verbo': 'outro',
+  'Cobertura': 'cobertura',
+  'Substantivo': 'sub',
+};
+
+const ctxClass = {
+  'Seguro': 'seguro',
+  'Assistência': 'assist',
+  'Seguro | Assistência': 'ambos',
+};
+
+const jornadaMap = {
+  'Awareness': 'jp-aw',
+  'Aquisição': 'jp-aq',
+  'Administração': 'jp-ad',
+  'Cancelamento': 'jp-ca',
+};
+
+let activeCat = 'all';
+let activeCtx = 'all';
+let searchQuery = '';
+let expandedTermo = null;
+
+function highlight(text, query) {
+  if (!query) return escHtml(text);
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return escHtml(text).replace(re, '<mark>$1</mark>');
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildJornada(str) {
+  if (!str) return '';
+  return str.split('|').map(s => s.trim()).filter(Boolean)
+    .map(j => `<span class="jornada-pill ${jornadaMap[j] || ''}">${j}</span>`)
+    .join('');
+}
+
+function buildCard(d) {
+  const q = searchQuery.toLowerCase();
+  const cc = catClass[d.categoria] || 'sub';
+  const xc = ctxClass[d.contexto] || 'ambos';
+  const isExpanded = expandedTermo === d.termo;
+
+  const hasRegional = [d.mla, d.mlm, d.mlb].some(v => v && v !== '—' && v !== d.termo);
+  const hasObs = d.obs && d.obs.trim();
+  const hasExemplo = d.exemplo && d.exemplo.trim();
+
+  return `<div class="card${isExpanded ? ' expanded' : ''}" data-termo="${escHtml(d.termo)}" onclick="toggleCard(this, '${escHtml(d.termo)}')">
+    <div class="card-header">
+      <div class="card-termo">${highlight(d.termo, q)}</div>
+      <div class="card-badges">
+        <span class="badge badge-${cc}">${d.categoria}</span>
+        <span class="badge badge-${xc}">${d.contexto}</span>
+      </div>
+    </div>
+    <div class="card-definicao">${highlight(d.definicao, q)}</div>
+    <div class="card-details">
+      ${hasExemplo ? `<div class="detail-row">
+        <span class="detail-label">Exemplo</span>
+        <span class="detail-value">${highlight(d.exemplo, q)}</span>
+      </div>` : ''}
+      ${d.jornada ? `<div class="detail-row">
+        <span class="detail-label">Jornada</span>
+        <div class="jornada-pills">${buildJornada(d.jornada)}</div>
+      </div>` : ''}
+      ${(d.mla || d.mlm || d.mlb) ? `<div class="detail-row">
+        <span class="detail-label">Regional</span>
+        <div class="regional-grid">
+          <div class="regional-cell"><div class="regional-site">MLA/MLU</div><div class="regional-val" onclick="copyVal(event, '${escHtml(d.mla || '—')}')">${escHtml(d.mla || '—')}</div></div>
+          <div class="regional-cell"><div class="regional-site">MLM</div><div class="regional-val" onclick="copyVal(event, '${escHtml(d.mlm || '—')}')">${escHtml(d.mlm || '—')}</div></div>
+          <div class="regional-cell"><div class="regional-site">MLB</div><div class="regional-val" onclick="copyVal(event, '${escHtml(d.mlb || '—')}')">${escHtml(d.mlb || '—')}</div></div>
+        </div>
+      </div>` : ''}
+      ${hasObs ? `<div class="detail-row">
+        <span class="detail-label">Obs.</span>
+        <div class="obs-box">${highlight(d.obs, q)}</div>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function render() {
+  const q = searchQuery.toLowerCase();
+  const filtered = DATA.filter(d => {
+    if (activeCat !== 'all' && d.categoria !== activeCat) return false;
+    if (activeCtx !== 'all' && d.contexto !== activeCtx) return false;
+    if (q) {
+      if (!d.termo.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const info = document.getElementById('results-info');
+  const badge = document.getElementById('total-badge');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    info.textContent = '';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(buildCard).join('');
+    const showing = filtered.length;
+    const total = DATA.length;
+    info.textContent = showing < total
+      ? `${showing} de ${total} termos`
+      : `${total} termos`;
+    badge.textContent = `${showing} termo${showing !== 1 ? 's' : ''}`;
+  }
+}
+
+function toggleCard(el, termo) {
+  if (expandedTermo === termo) {
+    expandedTermo = null;
+  } else {
+    expandedTermo = termo;
+  }
+  render();
+  if (expandedTermo) {
+    const card = document.querySelector(`[data-termo="${CSS.escape(termo)}"]`);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function copyVal(e, text) {
+  e.stopPropagation();
+  if (text === '—') return;
+  navigator.clipboard.writeText(text).then(() => {
+    const el = e.currentTarget;
+    el.classList.add('copied');
+    const orig = el.textContent;
+    el.textContent = '✓ Copiado';
+    setTimeout(() => { el.classList.remove('copied'); el.textContent = orig; }, 1200);
+  });
+}
+
+// Search
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  expandedTermo = null;
+  render();
+});
+
+// Filter pills
+document.querySelectorAll('.pill[data-filter]').forEach(pill => {
+  pill.addEventListener('click', () => {
+    const filter = pill.dataset.filter;
+    const value = pill.dataset.value;
+    if (filter === 'cat') activeCat = value;
+    if (filter === 'ctx') activeCtx = value;
+    document.querySelectorAll(`.pill[data-filter="${filter}"]`).forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    expandedTermo = null;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
